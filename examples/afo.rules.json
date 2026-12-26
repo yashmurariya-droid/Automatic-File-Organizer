@@ -1,0 +1,28 @@
+{
+  "categories": {
+    "Images": [".avif"]
+  },
+  "rules": [
+    {
+      "name": "Assignments",
+      "folder": "Student/Assignments/{year}",
+      "keywords": ["assignment", "practical"]
+    },
+    {
+      "name": "Big videos",
+      "folder": "Videos/Big",
+      "extensions": [".mp4", ".mkv"],
+      "min_size_mb": 500
+    },
+    {
+      "name": "Old installers",
+      "folder": "Installers/Old",
+      "extensions": [".exe", ".msi"],
+      "older_than_days": 90
+    }
+  ],
+  "ignore": {
+    "names": ["keep-this-file.txt"],
+    "extensions": [".crdownload", ".part"]
+  }
+}

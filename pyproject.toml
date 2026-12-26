@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "automatic-file-organizer"
+version = "2.0.0"
+description = "Safe automatic file organizer with preview, undo, watch mode, presets, and custom rules"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Yash Murariya" }]
+keywords = ["file-organizer", "automation", "downloads", "productivity", "cli"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Utilities",
+]
+
+[project.scripts]
+afo = "automatic_file_organizer.cli:main"
+automatic-file-organizer = "automatic_file_organizer.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/yashmurariya-droid/Automatic-File-Organizer"
+Repository = "https://github.com/yashmurariya-droid/Automatic-File-Organizer"
+Issues = "https://github.com/yashmurariya-droid/Automatic-File-Organizer/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
