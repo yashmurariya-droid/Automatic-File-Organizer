@@ -23,7 +23,6 @@ builds:
     goarch:
       - amd64
       - arm64
-    mod: ./go.mod
 
 archives:
   - id: sortvault-archive
