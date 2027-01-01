@@ -16,8 +16,12 @@ func TestSaveManifest(t *testing.T) {
 		{Source: "/tmp/test-src1", Destination: "/tmp/test-dest1"},
 		{Source: "/tmp/test-src2", Destination: "/tmp/test-dest2"},
 	}
+	createdDirs := map[string]bool{
+		"/tmp/test-source/Documents": true,
+		"/tmp/test-source/Images":    true,
+	}
 
-	manifestPath, err := SaveManifest(configDir, runID, source, entries)
+	manifestPath, err := SaveManifest(configDir, runID, source, entries, createdDirs)
 	if err != nil {
 		t.Fatalf("SaveManifest returned error: %v", err)
 	}
@@ -47,6 +51,9 @@ func TestSaveManifest(t *testing.T) {
 	if len(m.Entries) != 2 {
 		t.Fatalf("Expected 2 entries, got %d", len(m.Entries))
 	}
+	if len(m.CreatedDirs) != 2 {
+		t.Fatalf("Expected 2 created dirs, got %d", len(m.CreatedDirs))
+	}
 }
 
 func TestLoadManifest(t *testing.T) {
@@ -56,9 +63,12 @@ func TestLoadManifest(t *testing.T) {
 	entries := []Entry{
 		{Source: "/tmp/orig1", Destination: "/tmp/dest1"},
 	}
+	createdDirs := map[string]bool{
+		"/tmp/test-source/Documents": true,
+	}
 
 	// First save a manifest
-	_, err := SaveManifest(configDir, runID, source, entries)
+	_, err := SaveManifest(configDir, runID, source, entries, createdDirs)
 	if err != nil {
 		t.Fatalf("SaveManifest failed: %v", err)
 	}
@@ -85,6 +95,9 @@ func TestLoadManifest(t *testing.T) {
 	}
 	if m.Entries[0].Destination != "/tmp/dest1" {
 		t.Fatalf("Expected Entry Destination /tmp/dest1, got %s", m.Entries[0].Destination)
+	}
+	if len(m.CreatedDirs) != 1 {
+		t.Fatalf("Expected 1 created dir, got %d", len(m.CreatedDirs))
 	}
 }
 

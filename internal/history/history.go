@@ -11,10 +11,12 @@ import (
 
 // Manifest represents the saved state of a sorting run.
 type Manifest struct {
-	RunID     string    `json:"run_id"`
-	CreatedAt time.Time `json:"created_at"`
-	Source    string    `json:"source"`
-	Entries   []Entry   `json:"entries"`
+	RunID       string    `json:"run_id"`
+	CreatedAt   time.Time `json:"created_at"`
+	Source      string    `json:"source"`
+	SourceDir   string    `json:"source_dir"`
+	Entries     []Entry   `json:"entries"`
+	CreatedDirs []string  `json:"created_dirs"`
 }
 
 // Entry represents a single file move operation.
@@ -26,7 +28,7 @@ type Entry struct {
 // SaveManifest writes a JSON manifest to the history directory.
 // The manifest is saved at: configDir/sortvault/history/runID.json
 // Directories are created as needed with permissions 0o700.
-func SaveManifest(configDir, runID, source string, entries []Entry) (manifestPath string, err error) {
+func SaveManifest(configDir, runID, source string, entries []Entry, createdDirs map[string]bool) (manifestPath string, err error) {
 	manifestDir := filepath.Join(configDir, "sortvault", "history")
 	if err := os.MkdirAll(manifestDir, 0o700); err != nil {
 		return "", err
@@ -34,11 +36,20 @@ func SaveManifest(configDir, runID, source string, entries []Entry) (manifestPat
 
 	manifestPath = filepath.Join(manifestDir, runID+".json")
 
+	// Collect unique created directories
+	dirs := make([]string, 0, len(createdDirs))
+	for d := range createdDirs {
+		dirs = append(dirs, d)
+	}
+	sort.Strings(dirs)
+
 	m := Manifest{
-		RunID:     runID,
-		CreatedAt: time.Now().UTC(),
-		Source:    source,
-		Entries:   entries,
+		RunID:       runID,
+		CreatedAt:   time.Now().UTC(),
+		Source:      source,
+		SourceDir:   source,
+		Entries:     entries,
+		CreatedDirs: dirs,
 	}
 
 	data, err := json.MarshalIndent(m, "", "  ")

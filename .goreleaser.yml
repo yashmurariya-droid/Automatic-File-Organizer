@@ -1,0 +1,58 @@
+# Goreleaser configuration for SortVault
+# Builds cross-platform archives and creates GitHub releases on tag push.
+
+project_name: sortvault
+
+env:
+  - CGO_ENABLED=0
+
+builds:
+  - id: sortvault
+    main: .
+    binary: sortvault
+    ldflags:
+      - "-s -w -X main.version={{.Tag}}"
+    tags:
+      - release
+    goos:
+      - windows
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    mod: ./go.mod
+
+archives:
+  - id: sortvault-archive
+    builds:
+      - sortvault
+    name_template: "sortvault-{{ .Tag }}-{{ .Os }}-{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE
+    wrap_in_directory: false
+
+checksum:
+  name_template: "sortvault-{{ .Tag }}-checksums.txt"
+  algorithm: sha256
+
+release:
+  github:
+    owner: yashmurariya-droid
+    name: sortvault
+  name_template: "SortVault {{ .Tag }}"
+  draft: false
+  prerelease: false
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^Merge pull request"
+      - "^Merge branch"
+      - "^chore:"
+      - "^fix: release"
