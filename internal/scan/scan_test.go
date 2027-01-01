@@ -105,15 +105,14 @@ func TestScan_SortedByName(t *testing.T) {
 
 func TestScan_SymlinkSkipped(t *testing.T) {
 	dir := t.TempDir()
-	real := filepath.Join(dir, "real.txt")
-	if err := os.WriteFile(real, []byte("data"), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	mkFile(t, dir, "normal.txt", 1, time.Unix(100, 0))
+
+	// symlink pointing at normal.txt must be skipped
 	link := filepath.Join(dir, "link.txt")
-	if err := os.Symlink(real, link); err != nil {
+	target := filepath.Join(dir, "normal.txt")
+	if err := os.Symlink(target, link); err != nil {
 		t.Skipf("symlinks not supported: %v", err)
 	}
-	mkFile(t, dir, "normal.txt", 1, time.Unix(100, 0))
 
 	files, err := Scan(dir)
 	if err != nil {
