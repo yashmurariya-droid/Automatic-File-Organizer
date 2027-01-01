@@ -74,10 +74,10 @@ jobs:
 
       - name: Generate checksums.txt
         run: |
-          cd dist
-          for f in sortvault-*.*; do
+          find dist -type f -name 'sortvault-*.*' | sort > artifacts.txt
+          while read f; do
             sha256sum "$f" >> checksums.txt
-          done
+          done < artifacts.txt
           cat checksums.txt
 
       - name: Create or update GitHub release
@@ -90,4 +90,7 @@ jobs:
           else
             gh release create "$TAG" --title "SortVault $TAG" --notes "SortVault $TAG"
           fi
-          gh release upload "$TAG" dist/checksums.txt dist/sortvault-*.* --clobber
+          while read f; do
+            gh release upload "$TAG" "$f" --clobber
+          done < artifacts.txt
+          gh release upload "$TAG" checksums.txt --clobber
