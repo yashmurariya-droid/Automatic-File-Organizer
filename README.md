@@ -84,7 +84,18 @@ Duplicate wasted space:  27 B
 go install github.com/yashmurariya-droid/sortvault@main
 ```
 
-The command `sortvault` is then available on your `PATH`.
+The binary is installed to `$(go env GOPATH)/bin` (Windows: `%USERPROFILE%\go\bin`).
+Add that directory to your `PATH` so the `sortvault` command is available:
+
+```powershell
+# Windows PowerShell (add once)
+$env:Path += ";$env:USERPROFILE\go\bin"
+[Environment]::SetEnvironmentVariable("Path", $env:Path, "User")
+
+# macOS / Linux
+export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
 
 ## Usage examples
 
