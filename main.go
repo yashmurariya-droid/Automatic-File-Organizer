@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/classify"
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/duplicates"
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/history"
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/protected"
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/rename"
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/scan"
+	"github.com/yashmurariya-droid/sortvault/internal/classify"
+	"github.com/yashmurariya-droid/sortvault/internal/duplicates"
+	"github.com/yashmurariya-droid/sortvault/internal/history"
+	"github.com/yashmurariya-droid/sortvault/internal/protected"
+	"github.com/yashmurariya-droid/sortvault/internal/rename"
+	"github.com/yashmurariya-droid/sortvault/internal/scan"
 )
 
 const oldInstallerDays = 90

@@ -1,3 +1,3 @@
-module github.com/yashmurariya-droid/Automatic-File-Organizer
+module github.com/yashmurariya-droid/sortvault
 
 go 1.21

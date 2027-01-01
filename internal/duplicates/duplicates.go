@@ -7,7 +7,7 @@ import (
 	"os"
 	"sort"
 
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/scan"
+	"github.com/yashmurariya-droid/sortvault/internal/scan"
 )
 
 // Group represents a set of duplicate files sharing the same size and content hash.
