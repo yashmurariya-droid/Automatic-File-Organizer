@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yashmurariya-droid/Automatic-File-Organizer/internal/scan"
+	"github.com/yashmurariya-droid/sortvault/internal/scan"
 )
 
 func testFile(name, path string, size int64, modTime int64) scan.File {

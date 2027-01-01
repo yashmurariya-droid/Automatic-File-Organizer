@@ -3,27 +3,140 @@
 Preview-first Downloads cleaner that protects important files, never deletes,
 and can undo everything.
 
-## Commands
+![SortVault preview demo](docs/demo.svg)
 
-- `sortvault [path]` — Preview only. Default path is your Downloads folder.
-- `sortvault apply [path]` — Show preview, ask `y/N`, then move files.
-- `sortvault undo` — Reverse the last apply run.
-- `sortvault duplicates [path]` — Report duplicates only; move nothing.
+[![Go CI](https://github.com/yashmurariya-droid/sortvault/actions/workflows/go.yml/badge.svg)](https://github.com/yashmurariya-droid/sortvault/actions/workflows/go.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Go version](https://img.shields.io/badge/go-1.21+-00ADD8.svg?logo=go)](https://go.dev/)
 
-## Safety
+## What SortVault does
 
-- Never deletes and never overwrites (clashes become `name (1)`, `name (2)`…).
-- Apply saves a JSON undo manifest in your config dir under `sortvault/history`.
-- Protected filenames (resume, cv, marksheet, certificate, admit, hall-ticket,
-  invoice, receipt, agreement, passport, aadhaar, aadhar, pan, id-card) are
+SortVault scans your Downloads folder (non-recursive, top-level files only)
+and shows you exactly what it *would* do — before anything moves. You confirm,
+then it organizes files into categories. If something goes wrong, one command
+reverses the entire run. It never deletes and never overwrites.
+
+### Commands
+
+| Command | What it does |
+|---------|--------------|
+| `sortvault [path]` | Preview only. Default path: your Downloads folder. |
+| `sortvault apply [path]` | Show preview, ask `y/N`, then move files. |
+| `sortvault undo` | Reverse the last apply run via a JSON undo manifest. |
+| `sortvault duplicates [path]` | Report duplicate files only; move nothing. |
+
+### Protected files (never moved)
+
+Filenames containing any of these keywords are listed separately and skipped:
+
+`resume`, `cv`, `marksheet`, `certificate`, `admit`, `hall-ticket`,
+`invoice`, `receipt`, `agreement`, `passport`, `aadhaar`, `aadhar`,
+`pan`, `id-card`
+
+### Categories
+
+`Documents`, `Images`, `Images/Screenshots`, `Videos`, `Audio`, `Archives`,
+`Installers`, `Code`, `eBooks`. Unknown types go to `Review`.
+
+### Safety rules
+
+- Never deletes.
+- Never overwrites — clashes become `name (1)`, `name (2)`, …
+- Skips hidden files, symlinks, `.git`, `node_modules`, system folders.
+- Apply saves a JSON undo manifest under `<configDir>/sortvault/history`.
+- Undo handles missing files and destination clashes safely, reporting what
+  it could not restore.
+- Duplicates are grouped by size, then SHA-256; only wasted space is
+  reported — nothing is moved.
+
+## Demo
+
+Run `sortvault D:\sortvault-demo` on a sample Downloads folder:
+
+```
+> sortvault D:\sortvault-demo
+Preview
+-------
+File                 Category            Reason
+-------------------  ------------------  -----------------------
+Screenshot 2026.png  Images/Screenshots  screenshot
+data (1).txt         Documents           document
+data.txt             Documents           document
+marksheet.pdf        —                   protected — skipped
+notes.pdf            Documents           document
+resume.pdf           —                   protected — skipped
+setup.exe            Installers          installer, 142 days old
+unknown.xyz          Review              unknown type
+
+Summary
+-------
+File count:              8
+Total size:              143 B
+Protected (skipped):     2
+Old installers (>90d):   1
+Screenshots:             1
+Duplicate wasted space:  27 B
+```
+
+## Install (for now)
+
+```bash
+go install github.com/yashmurariya-droid/sortvault@main
+```
+
+The command `sortvault` is then available on your `PATH`.
+
+## Usage examples
+
+```powershell
+# Preview your Downloads folder (default path)
+sortvault
+
+# Preview a specific folder
+sortvault C:\Users\you\Downloads
+
+# Apply after confirming (y/N)
+sortvault apply C:\Users\you\Downloads
+
+# Reverse the last apply run
+sortvault undo
+
+# Report duplicates only (nothing moved)
+sortvault duplicates C:\Users\you\Downloads
+```
+
+## Why SortVault exists
+
+Most auto-organizers move files immediately. One wrong rule can scatter
+important documents, overwrite a file, or move a download that is still in
+progress. SortVault is built around safety:
+
+- **Preview default** — see the full plan before anything moves.
+- **Protected files** — resumes, certificates, IDs, invoices and more are
   listed separately and never moved.
+- **Review folder** — unknown file types go to `Review`, not discarded.
+- **Undo** — reverse the last run with a single command.
+- **Never delete or overwrite** — conflicts are renamed, never clobbered.
+- **Local only** — no account, no tracking, no network.
 
-## Categories
+## Roadmap
 
-Documents, Images, Images/Screenshots, Videos, Audio, Archives, Installers,
-Code, eBooks. Unknown types go to Review.
+- Release binaries for Windows, macOS, Linux
+- Watch mode (organize files when they stop changing)
+- Presets (student, creator, office)
 
-Non-recursive: top-level files only.
+## Comparison
+
+| | SortVault | Rule-based organizers | Paid tray organizers |
+|---|---|---|---|
+| Zero config | ✅ | ❌ | ❌ |
+| Protected files | ✅ | ❌ | ⚠️ |
+| Preview default | ✅ | ❌ | ⚠️ |
+| Undo last run | ✅ | ❌ | ⚠️ |
+| Cross-platform | ✅ | ⚠️ | ❌ |
+| Free / open source | ✅ | ⚠️ | ❌ |
+
+_No price claims are made about paid organizers._
 
 ---
 
@@ -64,8 +177,8 @@ This tool is built around safety:
 ## Install from source
 
 ```bash
-git clone https://github.com/yashmurariya-droid/Automatic-File-Organizer.git
-cd Automatic-File-Organizer
+git clone https://github.com/yashmurariya-droid/sortvault.git
+cd sortvault
 pip install .
 ```
 

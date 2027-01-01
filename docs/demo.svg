@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .titlebar { fill: #161b22; }
+      .border { fill: none; stroke: #30363d; stroke-width: 1; }
+      .dot { fill: #ff5f56; }
+      .dot2 { fill: #ffbd2e; }
+      .dot3 { fill: #27c93f; }
+      .mono { font-family: "Consolas", "Menlo", "Monaco", monospace; font-size: 15px; fill: #c9d1d9; }
+      .mono-dim { font-family: "Consolas", "Menlo", "Monaco", monospace; font-size: 15px; fill: #8b949e; }
+      .prompt { fill: #58a6ff; }
+      .cmd { fill: #c9d1d9; }
+      .header { font-family: "Consolas", "Menlo", "Monaco", monospace; font-size: 14px; fill: #8b949e; }
+      .sep { fill: #8b949e; }
+    </style>
+  </defs>
+
+  <!-- Window -->
+  <rect class="bg" x="0" y="0" width="900" height="520" rx="8" />
+  <rect x="0" y="0" width="900" height="40" />
+  <circle class="dot" cx="16" cy="20" r="5" />
+  <circle class="dot2" cx="34" cy="20" r="5" />
+  <circle class="dot3" cx="52" cy="20" r="5" />
+  <text class="header" x="80" y="26">sortvault D:\sortvault-demo</text>
+
+  <!-- Content -->
+  <g transform="translate(28, 60)">
+    <!-- Prompt + command -->
+    <text class="prompt" x="0" y="0">&gt; </text>
+    <text class="cmd" x="18" y="0">sortvault D:\sortvault-demo</text>
+
+    <text class="mono" x="0" y="26">Preview</text>
+    <text class="sep" x="0" y="46">-------</text>
+    <text class="mono" x="0" y="72">File                 Category            Reason</text>
+    <text class="sep" x="0" y="92">-------------------  ------------------  -----------------------</text>
+    <text class="mono" x="0" y="118">Screenshot 2026.png  Images/Screenshots  screenshot</text>
+    <text class="mono" x="0" y="138">data (1).txt         Documents           document</text>
+    <text class="mono" x="0" y="158">data.txt             Documents           document</text>
+    <text class="mono" x="0" y="178">marksheet.pdf        —                   protected — skipped</text>
+    <text class="mono" x="0" y="198">notes.pdf            Documents           document</text>
+    <text class="mono" x="0" y="218">resume.pdf           —                   protected — skipped</text>
+    <text class="mono" x="0" y="238">setup.exe            Installers          installer, 142 days old</text>
+    <text class="mono" x="0" y="258">unknown.xyz          Review              unknown type</text>
+
+    <text class="mono" x="0" y="290">Summary</text>
+    <text class="sep" x="0" y="310">-------</text>
+    <text class="mono-dim" x="0" y="336">File count:              8</text>
+    <text class="mono-dim" x="0" y="356">Total size:              143 B</text>
+    <text class="mono-dim" x="0" y="376">Protected (skipped):     2</text>
+    <text class="mono-dim" x="0" y="396">Old installers (&gt;90d):   1</text>
+    <text class="mono-dim" x="0" y="416">Screenshots:             1</text>
+    <text class="mono-dim" x="0" y="436">Duplicate wasted space:  27 B</text>
+  </g>
+</svg>
