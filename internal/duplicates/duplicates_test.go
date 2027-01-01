@@ -321,3 +321,40 @@ func TestGroupsSortedByWastedDescending(t *testing.T) {
 		t.Fatalf("expected second group wasted 50, got %d", groups[1].Wasted)
 	}
 }
+
+// TestProtectedKeepPriority tests that protected files are kept over non-protected
+// files in duplicate groups.
+func TestProtectedKeepPriority(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	content := "same content"
+
+	// protected file (older)
+	protectedPath := filepath.Join(tmpDir, "marksheet.pdf")
+	if err := os.WriteFile(protectedPath, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// non-protected file (newer)
+	nonProtectedPath := filepath.Join(tmpDir, "photo.jpg")
+	if err := os.WriteFile(nonProtectedPath, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	f1 := testFile("marksheet.pdf", protectedPath, int64(len(content)), 100)
+	f2 := testFile("photo.jpg", nonProtectedPath, int64(len(content)), 200) // newer
+
+	files := []scan.File{f1, f2}
+	groups, _ := FindDuplicates(files)
+
+	if len(groups) != 1 {
+		t.Fatalf("expected 1 group, got %d", len(groups))
+	}
+	// Protected file should be kept even though it's older
+	if groups[0].Keep == nil {
+		t.Fatal("expected Keep to be non-nil")
+	}
+	if groups[0].Keep.Name != "marksheet.pdf" {
+		t.Fatalf("expected Keep to be marksheet.pdf (protected), got %s", groups[0].Keep.Name)
+	}
+}

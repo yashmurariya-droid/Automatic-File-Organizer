@@ -7,6 +7,8 @@ import (
 	"os"
 	"sort"
 
+	"github.com/yashmurariya-droid/sortvault/internal/classify"
+	"github.com/yashmurariya-droid/sortvault/internal/protected"
 	"github.com/yashmurariya-droid/sortvault/internal/scan"
 )
 
@@ -15,7 +17,7 @@ type Group struct {
 	Key    string // sha256 hash
 	Size   int64
 	Files  []scan.File
-	Keep   *scan.File // suggested keep: newest file with shortest clean name
+	Keep   *scan.File // suggested keep: protected first, then newest, then shortest clean name
 	Wasted int64      // size * (len(Files)-1)
 }
 
@@ -89,14 +91,36 @@ func sha256OfFile(path string) string {
 }
 
 // suggestKeep returns the suggested file to keep based on:
-// 1. Newest ModTime
-// 2. Tie-break: shortest clean name
-// 3. Further tie-break: lexicographically smallest name
+// 1. Protected files first (never delete protected)
+// 2. Newest ModTime
+// 3. Tie-break: shortest clean name
+// 4. Further tie-break: lexicographically smallest name
 func suggestKeep(files []scan.File) *scan.File {
+	// Separate protected and non-protected
+	var protectedFiles []scan.File
+	var nonProtectedFiles []scan.File
+	for _, f := range files {
+		if protected.IsProtected(f.Name) {
+			protectedFiles = append(protectedFiles, f)
+		} else {
+			nonProtectedFiles = append(nonProtectedFiles, f)
+		}
+	}
+
+	// Protected files are preferred as keep candidates
+	candidates := nonProtectedFiles
+	if len(protectedFiles) > 0 {
+		candidates = protectedFiles
+	}
+
+	if len(candidates) == 0 {
+		return nil
+	}
+
 	var best scan.File
-	best = files[0]
-	for i := 1; i < len(files); i++ {
-		f := files[i]
+	best = candidates[0]
+	for i := 1; i < len(candidates); i++ {
+		f := candidates[i]
 		// Compare ModTime (newest wins)
 		if f.ModTime.After(best.ModTime) {
 			best = f
@@ -115,9 +139,17 @@ func suggestKeep(files []scan.File) *scan.File {
 			if f.Name < best.Name {
 				best = f
 			}
-		} else {
-			continue
 		}
 	}
 	return &best
+}
+
+// ClassifyCategories returns the set of categories present in a file group.
+func ClassifyCategories(files []scan.File) map[classify.Category]bool {
+	cats := make(map[classify.Category]bool)
+	for _, f := range files {
+		cat, _ := classify.Classify(f.Name)
+		cats[cat] = true
+	}
+	return cats
 }

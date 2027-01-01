@@ -9,12 +9,52 @@ and can undo everything.
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Go version](https://img.shields.io/badge/go-1.21+-00ADD8.svg?logo=go)](https://go.dev/)
 
-## What SortVault does
+## Install
 
-SortVault scans your Downloads folder (non-recursive, top-level files only)
-and shows you exactly what it *would* do — before anything moves. You confirm,
-then it organizes files into categories. If something goes wrong, one command
-reverses the entire run. It never deletes and never overwrites.
+### Windows (Scoop)
+
+```powershell
+scoop bucket add yashmurariya https://github.com/yashmurariya-droid/scoop-bucket
+scoop install sortvault
+```
+
+### macOS / Linux (Homebrew)
+
+```bash
+brew tap yashmurariya/tap https://github.com/yashmurariya-droid/homebrew-tap
+brew install sortvault
+```
+
+### Go (all platforms)
+
+```bash
+go install github.com/yashmurariya-droid/sortvault@latest
+```
+
+### Manual (all platforms)
+
+Download the archive for your platform from the
+[v0.1.0 release](https://github.com/yashmurariya-droid/sortvault/releases/tag/v0.1.0),
+unzip, and run `sortvault`.
+
+## One-word run
+
+```
+sortvault
+```
+
+Opens the interactive TUI: pick a folder, select files with checkboxes, press
+Enter to apply after confirmation.
+
+## Safety promises
+
+- **Preview first** — See exactly what will move before anything happens.
+- **Protected locked** — Resumes, CVs, certificates, IDs, invoices and more
+  are listed separately and can never be selected or moved.
+- **Never deletes** — Files are only moved, never deleted.
+- **Never overwrites** — Clashes become `name (1)`, `name (2)`, …
+- **Undo always** — Every apply run saves a JSON manifest; `sortvault undo`
+  reverses it completely, including cleanup of empty folders.
 
 ### Commands
 

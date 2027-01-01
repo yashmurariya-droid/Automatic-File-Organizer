@@ -7,17 +7,20 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/yashmurariya-droid/sortvault/internal/classify"
 	"github.com/yashmurariya-droid/sortvault/internal/duplicates"
 	"github.com/yashmurariya-droid/sortvault/internal/history"
 	"github.com/yashmurariya-droid/sortvault/internal/protected"
 	"github.com/yashmurariya-droid/sortvault/internal/rename"
 	"github.com/yashmurariya-droid/sortvault/internal/scan"
+	"github.com/yashmurariya-droid/sortvault/internal/tui"
 )
 
 const oldInstallerDays = 90
@@ -32,6 +35,44 @@ func printVersion(w io.Writer) {
 	fmt.Fprintf(w, "sortvault version %s\n", version)
 }
 
+func printHelp(w io.Writer) {
+	fmt.Fprint(w, `SortVault - Preview-first Downloads cleaner
+
+Usage:
+  sortvault                 Interactive TUI (default in terminal)
+  sortvault [path]          Preview files in path (default: Downloads)
+  sortvault apply [path]    Preview, confirm, then move files
+  sortvault undo            Reverse the last apply run
+  sortvault duplicates [path]  Report duplicates only; move nothing
+  sortvault version         Show version
+  sortvault --plain [path]  Plain text preview (no TUI, for scripts)
+  sortvault --help          Show this help
+
+Safety:
+  - Never deletes, never overwrites (clashes become name (1), name (2)...)
+  - Protected filenames are listed separately and never moved
+  - Apply saves a JSON undo manifest under <configDir>/sortvault/history
+  - Undo restores files and cleans up empty folders
+
+Protected keywords: resume, cv, marksheet, certificate, admit, hall-ticket,
+invoice, receipt, agreement, passport, aadhaar, aadhar, pan, id-card
+
+Categories: Documents, Images, Images/Screenshots, Videos, Audio, Archives,
+Installers, Code, eBooks. Unknown type goes to Review.
+
+Non-recursive: top-level files only. Skip hidden files, symlinks, .git,
+node_modules, and system folders.
+
+Examples:
+  sortvault                     # Interactive TUI
+  sortvault ~/Downloads         # Preview Downloads folder
+  sortvault apply ~/Downloads   # Preview, then confirm to move
+  sortvault undo                # Reverse last apply
+  sortvault duplicates ~/Downloads  # Report duplicates only
+  sortvault --plain ~/Downloads # Script-friendly preview
+`, w)
+}
+
 type previewRow struct {
 	Name     string
 	Category string
@@ -42,9 +83,37 @@ type previewRow struct {
 
 func main() {
 	args := os.Args[1:]
+
+	// Parse --plain flag
+	plain := false
+	plainIdx := -1
+	for i, a := range args {
+		if a == "--plain" {
+			plain = true
+			plainIdx = i
+			break
+		}
+	}
+	if plainIdx >= 0 {
+		args = append(args[:plainIdx], args[plainIdx+1:]...)
+	}
+
 	switch {
 	case len(args) == 0:
+		if plain {
+			preview(downloadsDir())
+			return
+		}
+		// Interactive TUI when no args and running in a terminal
+		if isTerminal() {
+			runTUI()
+			return
+		}
 		preview(downloadsDir())
+	case args[0] == "version", args[0] == "--version", args[0] == "-version", args[0] == "v":
+		printVersion(os.Stdout)
+	case args[0] == "help", args[0] == "--help", args[0] == "-h", args[0] == "h":
+		printHelp(os.Stdout)
 	case args[0] == "apply":
 		path := downloadsDir()
 		if len(args) > 1 {
@@ -59,12 +128,35 @@ func main() {
 			path = args[1]
 		}
 		duplicatesCmd(path)
-	case args[0] == "version", args[0] == "--version", args[0] == "-version":
-		printVersion(os.Stdout)
+	case args[0] == "preview":
+		path := downloadsDir()
+		if len(args) > 1 {
+			path = args[1]
+		}
+		preview(path)
 	default:
 		// Treat first argument as a path for preview.
+		// If it doesn't exist, give a friendly error.
+		if _, err := os.Stat(args[0]); err != nil {
+			fmt.Fprintf(os.Stderr, "error: path '%s' does not exist\n", args[0])
+			fmt.Fprintf(os.Stderr, "Run 'sortvault --help' for usage.\n")
+			os.Exit(1)
+		}
+		if plain {
+			preview(args[0])
+			return
+		}
+		if isTerminal() {
+			runTUIWithPath(args[0])
+			return
+		}
 		preview(args[0])
 	}
+}
+
+func isTerminal() bool {
+	fi, _ := os.Stdout.Stat()
+	return (fi.Mode() & os.ModeCharDevice) != 0
 }
 
 func downloadsDir() string {
@@ -163,7 +255,7 @@ func preview(dir string) {
 }
 
 func apply(dir string) {
-	files, err := runPreview(dir)
+	files, err := scan.Scan(dir)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error scanning %s: %v\n", dir, err)
 		os.Exit(1)
@@ -202,11 +294,13 @@ func apply(dir string) {
 
 	entries := make([]history.Entry, 0, len(plans))
 	moved := 0
+	createdDirs := make(map[string]bool)
 	for _, p := range plans {
 		if err := os.MkdirAll(p.destDir, 0o755); err != nil {
 			fmt.Fprintf(os.Stderr, "error creating %s: %v\n", p.destDir, err)
 			os.Exit(1)
 		}
+		createdDirs[p.destDir] = true
 		destName := rename.UniqueName(p.destDir, p.file.Name)
 		destPath := filepath.Join(p.destDir, destName)
 		if err := os.Rename(p.file.Path, destPath); err != nil {
@@ -222,7 +316,7 @@ func apply(dir string) {
 		configDir = os.TempDir()
 	}
 	runID := time.Now().UTC().Format("20060102-150405")
-	manifestPath, err := history.SaveManifest(configDir, runID, dir, entries)
+	manifestPath, err := history.SaveManifest(configDir, runID, dir, entries, createdDirs)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error saving undo manifest: %v\n", err)
 		os.Exit(1)
@@ -301,6 +395,13 @@ func undo() {
 		restored++
 	}
 
+	// Remove empty directories created by apply, bottom-up.
+	for _, d := range m.CreatedDirs {
+		if err := removeEmptyDirs(d, m.SourceDir); err != nil {
+			// Ignore errors - directories may not be empty
+		}
+	}
+
 	fmt.Printf("Restored %d file(s).\n", restored)
 	if len(problems) > 0 {
 		fmt.Println("Could not restore:")
@@ -308,6 +409,33 @@ func undo() {
 			fmt.Printf("  %s -> %s: %s\n", p.entry.Destination, p.entry.Source, p.reason)
 		}
 	}
+}
+
+// removeEmptyDirs removes empty directories bottom-up, stopping at sourceDir.
+// It does not remove sourceDir itself.
+func removeEmptyDirs(root, sourceDir string) error {
+	// Walk bottom-up to remove nested empty dirs first
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if e.IsDir() {
+			subPath := filepath.Join(root, e.Name())
+			if err := removeEmptyDirs(subPath, sourceDir); err != nil {
+				return err
+			}
+		}
+	}
+	// After removing children, check if this dir is now empty (and not sourceDir)
+	entries, err = os.ReadDir(root)
+	if err != nil {
+		return err
+	}
+	if len(entries) == 0 && root != sourceDir {
+		return os.Remove(root)
+	}
+	return nil
 }
 
 func duplicatesCmd(dir string) {
@@ -358,4 +486,38 @@ func formatBytes(b int64) string {
 		exp = len(units) - 1
 	}
 	return fmt.Sprintf("%.2f %s", float64(b)/float64(div), units[exp])
+}
+
+// runTUI launches the interactive TUI for the downloads folder.
+func runTUI() {
+	runTUIWithPath(downloadsDir())
+}
+
+// runTUIWithPath launches the interactive TUI for the given path.
+func runTUIWithPath(path string) {
+	// Validate path
+	if _, err := os.Stat(path); err != nil {
+		fmt.Fprintf(os.Stderr, "error: path '%s' does not exist\n", path)
+		os.Exit(1)
+	}
+
+	model := tui.NewModel(path)
+	if _, err := tea.NewProgram(model).Run(); err != nil {
+		fmt.Fprintf(os.Stderr, "error running TUI: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+// openInEditor opens the given path in the default editor (for "e" key).
+func openInEditor(path string) {
+	var cmd *exec.Cmd
+	switch {
+	case strings.Contains(strings.ToLower(os.Getenv("OS")), "windows"):
+		cmd = exec.Command("cmd", "/c", "start", "", path)
+	case exec.Command("which", "open").Run() == nil:
+		cmd = exec.Command("open", path)
+	default:
+		cmd = exec.Command("xdg-open", path)
+	}
+	_ = cmd.Start()
 }
