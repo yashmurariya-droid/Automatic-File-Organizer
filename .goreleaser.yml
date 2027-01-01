@@ -1,6 +1,8 @@
 # Goreleaser configuration for SortVault
 # Builds cross-platform archives and creates GitHub releases on tag push.
 
+version: 2
+
 project_name: sortvault
 
 env:
