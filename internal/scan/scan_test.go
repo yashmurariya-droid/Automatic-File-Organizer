@@ -85,6 +85,25 @@ func TestScan_SkipsSystemFolders(t *testing.T) {
 	}
 }
 
+func TestScan_SkipsIncompleteDownloads(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{
+		"movie.mp4.crdownload", "archive.zip.PART", "book.epub.partial",
+		"browser.tmp", "image.png.download", "setup.exe.opdownload",
+		"report.part.pdf", "finished.zip",
+	} {
+		mkFile(t, dir, name, 1, time.Unix(100, 0))
+	}
+
+	files, err := Scan(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 2 || files[0].Name != "finished.zip" || files[1].Name != "report.part.pdf" {
+		t.Fatalf("expected only completed files, got %+v", files)
+	}
+}
+
 func TestScan_SortedByName(t *testing.T) {
 	dir := t.TempDir()
 	for _, name := range []string{"z.txt", "a.txt", "m.txt"} {
