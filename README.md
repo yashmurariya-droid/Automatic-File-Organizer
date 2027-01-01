@@ -1,4 +1,33 @@
-# Automatic File Organizer
+# SortVault
+
+Preview-first Downloads cleaner that protects important files, never deletes,
+and can undo everything.
+
+## Commands
+
+- `sortvault [path]` — Preview only. Default path is your Downloads folder.
+- `sortvault apply [path]` — Show preview, ask `y/N`, then move files.
+- `sortvault undo` — Reverse the last apply run.
+- `sortvault duplicates [path]` — Report duplicates only; move nothing.
+
+## Safety
+
+- Never deletes and never overwrites (clashes become `name (1)`, `name (2)`…).
+- Apply saves a JSON undo manifest in your config dir under `sortvault/history`.
+- Protected filenames (resume, cv, marksheet, certificate, admit, hall-ticket,
+  invoice, receipt, agreement, passport, aadhaar, aadhar, pan, id-card) are
+  listed separately and never moved.
+
+## Categories
+
+Documents, Images, Images/Screenshots, Videos, Audio, Archives, Installers,
+Code, eBooks. Unknown types go to Review.
+
+Non-recursive: top-level files only.
+
+---
+
+# Automatic File Organizer (Legacy Python version)
 
 A safe, offline file organizer for messy Downloads, Desktop, and project folders.
 

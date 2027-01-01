@@ -13,3 +13,8 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+sortvault.exe
+*.exe
+dist/
+
