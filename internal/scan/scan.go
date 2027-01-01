@@ -19,7 +19,8 @@ type File struct {
 }
 
 // Scan returns non-recursive, top-level files only under dir.
-// Hidden files, symlinks, .git, node_modules, and system folders are skipped.
+// Hidden files, symlinks, .git, node_modules, system folders, and known
+// incomplete-download extensions are skipped.
 // Results are sorted by Name.
 func Scan(dir string) ([]File, error) {
 	entries, err := os.ReadDir(dir)
@@ -68,6 +69,11 @@ func skipped(name string) bool {
 	lower := strings.ToLower(name)
 	switch lower {
 	case "$recycle.bin", "system volume information", "pagefile.sys", "hiberfil.sys", "swapfile.sys":
+		return true
+	}
+	// Keep the same incomplete-download exclusions as the legacy Python CLI.
+	switch filepath.Ext(lower) {
+	case ".crdownload", ".part", ".partial", ".tmp", ".download", ".opdownload":
 		return true
 	}
 	return false

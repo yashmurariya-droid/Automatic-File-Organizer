@@ -43,6 +43,9 @@ Filenames containing any of these keywords are listed separately and skipped:
 - Never deletes.
 - Never overwrites — clashes become `name (1)`, `name (2)`, …
 - Skips hidden files, symlinks, `.git`, `node_modules`, system folders.
+- Skips files ending in `.crdownload`, `.part`, `.partial`, `.tmp`, `.download`,
+  or `.opdownload` (case-insensitive), so they are not previewed, moved, or
+  counted as duplicates.
 - Apply saves a JSON undo manifest under `<configDir>/sortvault/history`.
 - Undo handles missing files and destination clashes safely, reporting what
   it could not restore.
