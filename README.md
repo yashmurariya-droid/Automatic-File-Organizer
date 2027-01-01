@@ -78,10 +78,26 @@ Screenshots:             1
 Duplicate wasted space:  27 B
 ```
 
-## Install (for now)
+## Install
+
+### Scoop (Windows)
+
+```powershell
+scoop bucket add yashmurariya https://github.com/yashmurariya-droid/scoop-bucket
+scoop install sortvault
+```
+
+### Homebrew (macOS / Linux)
 
 ```bash
-go install github.com/yashmurariya-droid/sortvault@main
+brew tap yashmurariya/tap https://github.com/yashmurariya-droid/homebrew-tap
+brew install sortvault
+```
+
+### Go (all platforms)
+
+```bash
+go install github.com/yashmurariya-droid/sortvault@latest
 ```
 
 The binary is installed to `$(go env GOPATH)/bin` (Windows: `%USERPROFILE%\go\bin`).
@@ -96,6 +112,15 @@ $env:Path += ";$env:USERPROFILE\go\bin"
 export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 
+### Manual (all platforms)
+
+1. Download the archive for your platform from the
+   [v0.1.0 release](https://github.com/yashmurariya-droid/sortvault/releases/tag/v0.1.0).
+2. Unzip/untar the archive.
+3. Run `sortvault` (or `sortvault.exe` on Windows).
+
+> **Note:** The binary is unsigned. Windows SmartScreen or macOS Gatekeeper may
+> warn on first run. This is expected for an unsigned self-distributed binary.
 
 ## Usage examples
 

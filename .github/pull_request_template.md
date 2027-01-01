@@ -1,9 +1,16 @@
 ## What changed?
 
+Briefly describe what this PR does and why.
+
 ## How was it tested?
 
-- [ ] `python -m unittest discover -s tests -v`
-- [ ] Preview tested on dummy files
-- [ ] Undo tested, if move behavior changed
+- [ ] `gofmt -l .` (clean)
+- [ ] `go vet ./...` (clean)
+- [ ] `go test ./...` (all pass)
+- [ ] Manual preview/apply/undo on a temp folder
 
-## Notes
+## Checklist
+
+- [ ] README updated (if user-facing behavior changed)
+- [ ] No new dependencies added
+- [ ] No release or tag created

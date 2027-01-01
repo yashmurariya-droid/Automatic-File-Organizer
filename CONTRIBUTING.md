@@ -1,25 +1,23 @@
-# Contributing
+# Contributing to SortVault
 
-Thanks for helping improve Automatic File Organizer.
+Thank you for wanting to contribute! SortVault is a preview-first Go CLI that
+organizes your Downloads folder safely — it never deletes and can undo
+everything.
 
-## Before opening an issue
+## How to contribute
 
-- Search existing issues first
-- Include your operating system and Python version
-- Include the exact command you ran
-- Use example filenames only, never private documents
+1. Fork the repo and create a branch from `main`.
+2. Make your changes.
+3. Run `gofmt -l .`, `go vet ./...`, and `go test ./...` — all must pass.
+4. If you change user-facing behavior, update `README.md`.
+5. Open a pull request against `main`.
 
-## Pull requests
+## Pull request process
 
-- Keep changes focused
-- Add or update tests for behavior changes
-- Run `python -m unittest discover -s tests -v`
-- Update README or CHANGELOG when user-facing behavior changes
+- All CI checks must be green before a PR is merged.
+- PRs are squash-merged into `main`.
+- Do not create tags or releases — those are handled by maintainers.
 
-## Good first contributions
+## Code of conduct
 
-- New filename presets
-- Better extension categories
-- GUI improvements
-- Documentation examples
-- Tests for edge cases
+Be respectful and constructive in issues, PRs, and discussions.
