@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,6 +21,16 @@ import (
 )
 
 const oldInstallerDays = 90
+
+// version is the semantic version of the binary. It is intended to be
+// overwritten at build time with:
+//
+//	go build -ldflags "-X main.version=v0.1.0"
+var version = "dev"
+
+func printVersion(w io.Writer) {
+	fmt.Fprintf(w, "sortvault version %s\n", version)
+}
 
 type previewRow struct {
 	Name     string
@@ -48,6 +59,8 @@ func main() {
 			path = args[1]
 		}
 		duplicatesCmd(path)
+	case args[0] == "version", args[0] == "--version", args[0] == "-version":
+		printVersion(os.Stdout)
 	default:
 		// Treat first argument as a path for preview.
 		preview(args[0])
